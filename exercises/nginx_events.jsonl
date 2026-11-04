@@ -1,0 +1,4 @@
+{"client_ip": "172.17.0.1", "method": "GET", "path": "/lesson-one", "status": 404, "body_bytes": 153}
+{"status":
+
+{"client_ip": "172.17.0.1", "method": "GET", "path": "/", "status": 200, "body_bytes": 896}

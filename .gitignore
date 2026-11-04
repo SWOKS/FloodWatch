@@ -1,0 +1,15 @@
+# Local project notes and mentoring instructions
+/AGENTS.md
+/README.md
+/docs/
+
+# Generated logs from local experiments
+/data/lab/
+
+# Python and local environment files
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
