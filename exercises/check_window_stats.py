@@ -1,0 +1,40 @@
+from datetime import datetime
+
+import read_json_logs
+
+logs = [
+    {"server_id":"lab-nginx-1","event_at":datetime.fromisoformat("2026-11-04T14:21:02+00:00"),"client_ip":"172.17.0.1","method":"GET","path":"/?batch=one&request=0","status":404,"body_bytes":100, "request_time":1.000},
+    {"server_id":"lab-nginx-1","event_at":datetime.fromisoformat("2026-11-04T14:21:03+00:00"),"client_ip":"172.17.0.1","method":"GET","path":"/?batch=one&request=1","status":503,"body_bytes":200, "request_time":2.000},
+    {"server_id":"lab-nginx-1","event_at":datetime.fromisoformat("2026-11-04T14:21:05+00:00"),"client_ip":"172.17.0.1","method":"GET","path":"/sorting-check-missing?batch=one&request=2","status":200,"body_bytes":300, "request_time":3.000},
+    {"server_id":"lab-nginx-2","event_at":datetime.fromisoformat("2026-11-04T14:21:10+00:00"),"client_ip":"172.17.0.1","method":"GET","path":"/?batch=two&request=3","status":200,"body_bytes":100, "request_time":1.000}
+]
+
+window_stats = read_json_logs.build_window_stats(logs)
+assert window_stats == {
+    ("lab-nginx-1", datetime.fromisoformat("2026-11-04T14:21:00+00:00")):
+        {
+            "request_count": 2,
+            "count_4xx": 1,
+            "count_5xx": 1,
+            "body_bytes_sum": 300,
+            "request_time_sum": 3.0
+        },
+    ("lab-nginx-1", datetime.fromisoformat("2026-11-04T14:21:05+00:00")):
+        {
+            "request_count": 1,
+            "count_4xx": 0,
+            "count_5xx": 0,
+            "body_bytes_sum": 300,
+            "request_time_sum": 3.0
+        },
+    ("lab-nginx-2", datetime.fromisoformat("2026-11-04T14:21:10+00:00")):
+        {
+            "request_count": 1,
+            "count_4xx": 0,
+            "count_5xx": 0,
+            "body_bytes_sum": 100,
+            "request_time_sum": 1.0
+        }
+}
+
+print("Window statistics check passed")
