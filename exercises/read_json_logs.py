@@ -1,6 +1,6 @@
 from pathlib import Path
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 def parse_log_line(line):
     if not line.strip():
@@ -55,6 +55,16 @@ def build_window_stats(events):
         window_stats[key]["request_time_sum"] += event["request_time"]
     return window_stats
 
+def build_history(window_stats, server_id, decision_at):
+    history = []
+    for i in range(1, 13):
+        temp = decision_at - timedelta(seconds=5) * i
+        window = window_start(temp)
+        key = (server_id, window)
+        stats = window_stats.get(key)
+        history.append((window, stats))
+    history.sort(key=lambda x: x[0])
+    return history
 
 def main():
     log_directory = Path(__file__).parent.parent / "data" / "lab" / "two-sources-001"
@@ -85,7 +95,6 @@ def main():
         print(f"Server: {server_id} | Window: {window.isoformat()} | Count: {request_count} | RPS: {rps} | 4xx: {count_4xx} | 5xx: {count_5xx} | Body Bytes: {body_bytes_sum} | Avg Response Time: {avg_response_time}")
 
     print(f"Total events: {len(events)}")
-
 
 if __name__ == "__main__":
     main()

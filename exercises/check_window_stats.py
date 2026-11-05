@@ -37,4 +37,21 @@ assert window_stats == {
         }
 }
 
+decision_at = datetime.fromisoformat("2026-11-04T14:21:10+00:00")
+history = read_json_logs.build_history(window_stats, "lab-nginx-1", decision_at)
+assert len(history) == 12
+assert history[0] == (datetime.fromisoformat("2026-11-04T14:20:10+00:00"), None)
+assert history[-1] == (
+    datetime.fromisoformat("2026-11-04T14:21:05+00:00"),
+    window_stats[("lab-nginx-1", datetime.fromisoformat("2026-11-04T14:21:05+00:00"))],
+)
+assert all(start < decision_at for start, _ in history)
+assert sum(stats is None for _, stats in history) == 10
+
+server_2_history = read_json_logs.build_history(
+    window_stats, "lab-nginx-2", datetime.fromisoformat("2026-11-04T14:21:15+00:00")
+)
+assert server_2_history[-1][1]["request_count"] == 1
+assert sum(stats is None for _, stats in server_2_history) == 11
+
 print("Window statistics check passed")
