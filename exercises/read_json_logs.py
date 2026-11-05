@@ -66,6 +66,20 @@ def build_history(window_stats, server_id, decision_at):
     history.sort(key=lambda x: x[0])
     return history
 
+def fill_idle_windows(history, healthy_window_starts):
+    filled_history = []
+    for window, stats in history:
+        if stats is None and window in healthy_window_starts:
+            stats = {
+                "request_count": 0,
+                "count_4xx": 0,
+                "count_5xx": 0,
+                "body_bytes_sum": 0,
+                "request_time_sum": 0.0,
+            }
+        filled_history.append((window, stats))
+    return filled_history
+
 def main():
     log_directory = Path(__file__).parent.parent / "data" / "lab" / "two-sources-001"
     log_files = sorted(log_directory.rglob("access.jsonl"))
