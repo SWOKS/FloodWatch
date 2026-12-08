@@ -2,6 +2,8 @@ from pathlib import Path
 import json
 from datetime import datetime, timezone, timedelta
 
+WINDOW_SIZE = timedelta(seconds=5)
+
 def parse_log_line(line):
     if not line.strip():
         return None
@@ -23,6 +25,11 @@ def parse_log_line(line):
             "body_bytes": int(parse_line["body_bytes"]),
             "request_time": float(parse_line["request_time"]),
         }
+        for field in ("event_kind", "source_pid", "source_generation", "probe_id"):
+            if field in parse_line:
+                event[field] = parse_line[field]
+        if event.get("event_kind", "http_request") not in {"http_request", "log_probe"}:
+            return None
         return event
 
     except (json.JSONDecodeError, KeyError, TypeError, ValueError):
@@ -37,6 +44,8 @@ def window_start(event_at):
 def build_window_stats(events):
     window_stats = {}
     for event in events:
+        if event.get("event_kind") == "log_probe":
+            continue
         key = (event["server_id"], window_start(event["event_at"]))
         if key not in window_stats:
             window_stats[key] = {

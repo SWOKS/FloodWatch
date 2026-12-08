@@ -1,15 +1,35 @@
-# Local project notes and mentoring instructions
+# Markdown and local project notes
+*.[mM][dD]
 /AGENTS.md
 /README.md
 /docs/
 
+# Local agent state and generated workspaces
+/.supergoal/
+/.domain-agent/
+/teach/
+/.codex/
+/.claude/
+/.cursor/
+/.agents/
+
 # Generated logs from local experiments
 /data/lab/
+/data/processed/
 
 # Python and local environment files
 __pycache__/
 *.pyc
 .venv/
+.headroom-cache/
 .env
 .env.*
 !.env.example
+
+# Local web demo
+/.demo-state/
+/web/node_modules/
+/web/dist/
+
+# Local analytical datasets, reports and trained artifacts
+/.analytics/
