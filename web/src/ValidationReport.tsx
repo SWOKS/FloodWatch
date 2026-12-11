@@ -131,7 +131,7 @@ function OfflineDetector({ detector, threshold }: { detector: OfflineSlice["dete
   );
 }
 
-function OfflineContinuation({ continuation }: { continuation: OfflineSlice["continuation"] }) {
+export function OfflineContinuation({ continuation }: { continuation: OfflineSlice["continuation"] }) {
   const { model, persistence, development_frequency: frequency } = continuation.brier;
   const verdict = model == null || persistence == null || frequency == null ? "Сравнение неполное."
     : model < persistence && model < frequency ? "На этой выборке модель превзошла обе базы."
@@ -152,7 +152,7 @@ function OfflineContinuation({ continuation }: { continuation: OfflineSlice["con
   );
 }
 
-function OfflineOnset({ onset }: { onset: OfflineSlice["early_warning"] }) {
+export function OfflineOnset({ onset }: { onset: OfflineSlice["early_warning"] }) {
   const { lead_seconds: lead } = onset;
   return (
     <section className="panel model-panel">

@@ -115,7 +115,7 @@ export function LivePanel({ analytics, threshold, openArchive }: {
       </div>
       {status?.run_id && (
         <AlertHistory key={status.run_id} runId={status.run_id} revision={newest?.step ?? -1}
-          threshold={newest?.threshold ?? threshold} modelVersion={analytics?.model_version} />
+          threshold={newest?.threshold ?? threshold} modelVersion={analytics?.model_version} modelMode={analytics?.detector_mode} />
       )}
     </>
   );

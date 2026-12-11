@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Archive, CaretLeft, CaretRight, WarningCircle } from "@phosphor-icons/react";
-import { api, type Alert, type AnalyticalAlert } from "./api";
+import { api, type Alert, type AnalyticalAlert, type AnalyticsStatus } from "./api";
 import { formatDate, formatNumber, formatTime, message } from "./format";
 
 const PAGE_SIZE = 8;
 
-export function AlertHistory({ runId, revision, threshold, modelVersion }: {
+export function AlertHistory({ runId, revision, threshold, modelVersion, modelMode }: {
   runId: string; revision: number; threshold: number; modelVersion?: string | null;
+  modelMode?: AnalyticsStatus["detector_mode"];
 }) {
   const [alerts, setAlerts] = useState<Alert[]>();
   const [analyticalAlerts, setAnalyticalAlerts] = useState<AnalyticalAlert[]>();
@@ -121,9 +122,9 @@ export function AlertHistory({ runId, revision, threshold, modelVersion }: {
             onClick={() => setPage(currentPage + 1)}><CaretRight aria-hidden="true" /></button>
         </div>
       )}
-      {modelVersion && (
+      {modelVersion && (modelMode !== "comparison" || !!analyticalAlerts?.length || analyticalError) && (
         <div className="coverage-section">
-          <h3>Тревоги логистической регрессии</h3>
+          <h3>{modelMode ? "Тревоги модели" : "Тревоги логистической регрессии"}</h3>
           {analyticalError && <p className="quiet rule-copy" role="alert">{analyticalError}</p>}
           {!analyticalError && !analyticalAlerts && <p className="quiet rule-copy">Загружаем историю модели…</p>}
           {analyticalAlerts?.length === 0 && <p className="quiet rule-copy">Тревог модели пока нет.</p>}

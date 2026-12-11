@@ -32,6 +32,10 @@ export function WindowDetails({ frame, sourceId, threshold, analytics }: Props) 
   const CoverageIcon = coverage === "complete" ? CheckCircle : coverage === "partial" ? CircleHalf : Question;
   const assessment = source?.analytics;
   const forecast = assessment?.forecast;
+  const mode = analytics?.detector_mode ?? assessment?.detector_mode;
+  const modelVersion = assessment?.model_version ?? analytics?.model_version;
+  const cutoff = assessment?.detector_cutoff ?? analytics?.detector_cutoff;
+  const modelReason = assessment?.detector_reason ?? analytics?.detector_reason;
   const reason = source?.issues.map((issue) => reasons[issue]).find(Boolean);
 
   return (
@@ -52,7 +56,24 @@ export function WindowDetails({ frame, sourceId, threshold, analytics }: Props) 
       </div>
 
       <div className="coverage-section analytical-status" aria-live="polite">
-        {analytics?.model_version && (
+        {mode && mode !== "unavailable" && (
+          <>
+            <p className="method-label quiet">{mode === "alerts" ? "Модель создаёт тревоги" : "Модель · Режим сравнения"}</p>
+            <p className="rule-copy" data-model-decision={assessment?.decision}>
+              <b>{assessment ? decisionLabel[assessment.decision] : "Ожидание окна"}</b>
+            </p>
+            <p className="rule-copy quiet detector-version">
+              {assessment?.detector_method ?? analytics?.detector_method}
+              {modelVersion && <> · <span title={modelVersion}>Версия {modelVersion.slice(0, 12)}</span></>}
+            </p>
+            {cutoff != null && <p className="rule-copy quiet">
+              Оценка: <b className="mono">{assessment?.detector_score == null ? "—" : formatNumber(assessment.detector_score)}</b>
+              {" · "}Порог модели: <b className="mono">{formatNumber(cutoff)}</b>
+            </p>}
+          </>
+        )}
+        {modelReason && <p className="rule-copy quiet">{modelReason}</p>}
+        {!mode && analytics?.model_version && (
           <p className="rule-copy quiet">
             {analytics.detector_method} · <b>{assessment ? decisionLabel[assessment.decision] : "Ожидание окна"}</b>
           </p>

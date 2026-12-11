@@ -3,8 +3,9 @@ import { ArrowLeft, ArrowRight, ChartLine, Clock, Database, ListChecks, Pulse, S
 import { api } from "./api";
 import { formatNumber, formatTime, message } from "./format";
 import type { DetectorMetrics, Experiment, PublishedReport } from "./modelReport";
-import { OfflineView, PilotView } from "./ValidationReport";
+import { OfflineContinuation, OfflineOnset, OfflineView, PilotView } from "./ValidationReport";
 import { WindowMap } from "./WindowMap";
+import { DetectorComparison, type DetectorComparisonReport } from "./DetectorComparison";
 
 type Tab = "detector" | "forecast";
 type Dataset = "recorded" | "synthetic" | "pilot" | "offline";
@@ -161,6 +162,8 @@ function PartitionSummary({ report }: { report: Experiment }) {
 
 export default function ModelReport() {
   const [published, setPublished] = useState<PublishedReport>();
+  const [comparison, setComparison] = useState<DetectorComparisonReport>();
+  const [comparisonTab, setComparisonTab] = useState<Tab | "previous">("detector");
   const [dataset, setDataset] = useState<Dataset>("recorded");
   const [tab, setTab] = useState<Tab>("detector");
   const [status, setStatus] = useState("Загружаем отчёт…");
@@ -169,6 +172,9 @@ export default function ModelReport() {
 
   useEffect(() => {
     const controller = new AbortController();
+    api.detectorComparison(controller.signal).then((result) => {
+      if (!controller.signal.aborted && "schema" in result) setComparison(result);
+    }).catch(() => undefined);
     api.modelReport(controller.signal).then((result) => {
       if (controller.signal.aborted) return;
       if ("schema" in result) {
@@ -198,7 +204,9 @@ export default function ModelReport() {
   const legacy = combined?.legacy ?? (published?.schema === "floodwatch_model_report_v1" ? published : undefined);
   const offline = combined?.offline ?? (published?.schema === "floodwatch_offline_report_v1" ? published : undefined);
   const report = dataset === "recorded" || dataset === "synthetic" ? legacy?.[dataset] : undefined;
-  const version = published?.schema === "floodwatch_offline_report_v1" ? published.model_version : published?.version;
+  const legacyVersion = published?.schema === "floodwatch_offline_report_v1" ? published.model_version : published?.version;
+  const showLegacy = !comparison || comparisonTab === "previous";
+  const version = showLegacy ? legacyVersion : comparison.model_version;
   return (
     <>
       <header className="topbar">
@@ -215,7 +223,30 @@ export default function ModelReport() {
           </div>
           {version && <span className="report-id mono" title={version}>Версия {version.slice(0, 10)}</span>}
         </div>
-        {status && <div className="panel load-panel quiet" role={failure ? "alert" : "status"}>
+        {comparison && (
+          <nav className="view-switch model-switch validation-switch" aria-label="Раздел отчёта">
+            <button type="button" aria-pressed={comparisonTab === "detector"} onClick={() => setComparisonTab("detector")}>
+              <Shield size={16} aria-hidden="true" /> Детектор
+            </button>
+            <button type="button" aria-pressed={comparisonTab === "forecast"} onClick={() => setComparisonTab("forecast")}>
+              <ListChecks size={16} aria-hidden="true" /> Прогнозатор
+            </button>
+            {published && <button type="button" aria-pressed={comparisonTab === "previous"} onClick={() => setComparisonTab("previous")}>
+              Предыдущие отчёты
+            </button>}
+          </nav>
+        )}
+        {comparison && comparisonTab === "detector" && <DetectorComparison report={comparison} />}
+        {comparison && comparisonTab === "forecast" && (
+          offline ? <div className="validation-view">
+            <p className="quiet report-paragraph">Результаты предыдущего синтетического эксперимента.</p>
+            <OfflineContinuation continuation={offline.test.continuation} />
+            <OfflineOnset onset={offline.test.early_warning} />
+          </div> : legacy?.recorded || legacy?.synthetic
+            ? <ForecastReport report={(legacy.recorded ?? legacy.synthetic)!} />
+            : <div className="panel load-panel quiet" role="status">{status || "Отчёт прогнозатора недоступен."}</div>
+        )}
+        {showLegacy && status && <div className="panel load-panel quiet" role={failure ? "alert" : "status"}>
           {status}
           {failure && <button className="text-button" type="button" onClick={() => {
             setFailure(false);
@@ -223,7 +254,7 @@ export default function ModelReport() {
             setRetry((current) => current + 1);
           }}>Повторить</button>}
         </div>}
-        {published && !status && (
+        {showLegacy && published && !status && (
           <section className="panel report-context" aria-label="Происхождение данных">
             <div className="report-context-copy">
               {report && <>
@@ -263,7 +294,7 @@ export default function ModelReport() {
             </label>
           </section>
         )}
-        {report && (
+        {showLegacy && report && (
           <>
             <nav className="view-switch model-switch" aria-label="Задача эксперимента">
               <button type="button" aria-pressed={tab === "detector"} onClick={() => setTab("detector")}>
@@ -277,8 +308,8 @@ export default function ModelReport() {
             <PartitionSummary report={report} />
           </>
         )}
-        {dataset === "pilot" && combined && <PilotView pilot={combined.pilot} />}
-        {dataset === "offline" && offline && <OfflineView report={offline} inventory={combined?.inventory} />}
+        {showLegacy && dataset === "pilot" && combined && <PilotView pilot={combined.pilot} />}
+        {showLegacy && dataset === "offline" && offline && <OfflineView report={offline} inventory={combined?.inventory} />}
       </main>
     </>
   );

@@ -35,9 +35,20 @@ API = "/api/v1"
 
 def create_app(
     runs_dir: Path, threshold: str | int, artifact: Path | None = None, model_report: Path | None = None,
+    detector_artifact: Path | None = None, detector_mode: str = "comparison",
 ) -> FastAPI:
     threshold = positive_threshold(threshold)
     analytics = load_analytics(artifact)
+    detector = None
+    detector_error = None
+    if detector_artifact is not None:
+        try:
+            from .analytics.detector_runtime import load_detector
+            detector = load_detector(detector_artifact, detector_mode, analytics)
+            analytics = detector
+        except Exception:
+            LOGGER.exception("Не удалось загрузить локальную модель детектора")
+            detector_error = "Модель недоступна. Проверьте конфигурацию и файлы эксперимента."
     live = LiveObservation(runs_dir, threshold, analytics)
 
     @asynccontextmanager
@@ -80,7 +91,25 @@ def create_app(
 
     @app.get(f"{API}/analytics")
     def analytics_status():
-        return status(analytics)
+        result = status(analytics)
+        if detector_error:
+            return {**result, "detector_mode": "unavailable", "detector_reason": detector_error}
+        return result
+
+    @app.get(f"{API}/detector-comparison")
+    def detector_comparison():
+        if detector is None:
+            return {"status": "unavailable", "reason": detector_error or "Сравнение детекторов не подключено"}
+        return JSONResponse({
+            **detector.report,
+            "runtime": {
+                "mode": detector.mode,
+                "admitted": detector.admitted,
+                "method": detector.status()["detector_method"],
+                "threshold": detector.cutoff,
+                "reason": detector.status()["detector_reason"],
+            },
+        }, headers={"Cache-Control": "no-cache"})
 
     @app.get(f"{API}/model-report")
     def frozen_model_report():
@@ -168,4 +197,6 @@ app = create_app(
     os.environ.get("FLOODWATCH_THRESHOLD", DEFAULT_THRESHOLD),
     configured_artifact(),
     model_report=Path(value) if (value := os.environ.get("FLOODWATCH_MODEL_REPORT")) else None,
+    detector_artifact=Path(value) if (value := os.environ.get("FLOODWATCH_DETECTOR_ARTIFACT")) else None,
+    detector_mode=os.environ.get("FLOODWATCH_DETECTOR_MODE", "comparison"),
 )

@@ -1,3 +1,4 @@
+import type { DetectorComparisonReport } from "./DetectorComparison";
 import type { ModelReportResponse } from "./modelReport";
 
 export type Coverage = "complete" | "partial" | "unknown";
@@ -24,6 +25,9 @@ export interface RunDetail extends Run {
 export interface AnalyticsStatus {
   detector_method: string;
   model_version: string | null;
+  detector_mode?: "comparison" | "alerts" | "unavailable";
+  detector_cutoff?: number;
+  detector_reason?: string | null;
   forecast_admitted: boolean;
   forecast_status: string;
   reason: string | null;
@@ -33,6 +37,9 @@ export interface AnalyticalAssessment {
   model_version: string;
   detector_method: string;
   detector_score: number | null;
+  detector_mode?: "comparison" | "alerts";
+  detector_cutoff?: number;
+  detector_reason?: string | null;
   decision: Decision;
   forecast_status: string;
   forecast: { window_start: string; window_end: string; score?: number; expected: boolean } | null;
@@ -106,6 +113,8 @@ function runPath(runId: string) {
 }
 
 export const api = {
+  detectorComparison: (signal: AbortSignal) =>
+    getJson<DetectorComparisonReport | { status: "unavailable"; reason: string }>("/detector-comparison", signal),
   modelReport: (signal: AbortSignal) => getJson<ModelReportResponse>("/model-report", signal),
   live: (signal: AbortSignal) => getJson<LiveStatus>("/live", signal),
   liveStart: (signal: AbortSignal) => getJson<LiveStatus>("/live/start", signal, "POST"),

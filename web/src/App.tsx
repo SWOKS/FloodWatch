@@ -57,7 +57,7 @@ function ReplayPanel({ run, sourceId, threshold, analytics }: {
       const frame = await api.window(run.run_id, step, controller.signal);
       if (controller.signal.aborted) return;
       setFrames((previous) => [...previous, frame]);
-      if (frame.sources.some((source) => source.decision === "alert" || source.analytics?.decision === "alert")) {
+      if (frame.sources.some((source) => source.decision === "alert" || (source.analytics?.decision === "alert" && source.analytics.detector_mode !== "comparison"))) {
         setAlertRevision((value) => value + 1);
       }
       if (step + 1 === total) setPlaying(false);
@@ -166,7 +166,7 @@ function ReplayPanel({ run, sourceId, threshold, analytics }: {
         <WindowDetails frame={currentFrame} sourceId={sourceId} threshold={currentFrame?.threshold ?? currentThreshold} analytics={analytics} />
       </div>
 
-      <AlertHistory runId={run.run_id} revision={alertRevision} threshold={currentThreshold} modelVersion={analytics?.model_version} />
+      <AlertHistory runId={run.run_id} revision={alertRevision} threshold={currentThreshold} modelVersion={analytics?.model_version} modelMode={analytics?.detector_mode} />
     </>
   );
 }
