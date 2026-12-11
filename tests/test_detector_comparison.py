@@ -6,12 +6,12 @@ from fastapi.testclient import TestClient
 import joblib
 from sklearn.linear_model import LogisticRegression
 
-from demo.analytics.data import digest, file_digest, write_json
-from demo.analytics.detector_runtime import load_detector
-from demo.analytics.experiment import current_schema, versions
-from demo.analytics.inputs import FEATURE_SCHEMA
-from demo.api import API, create_app
-from demo.store import alert_model_version
+from floodwatch.analytics.data import digest, file_digest, write_json
+from floodwatch.analytics.detector_runtime import load_detector
+from floodwatch.analytics.experiment import current_schema, versions
+from floodwatch.analytics.inputs import FEATURE_SCHEMA
+from floodwatch.api import API, create_app
+from floodwatch.store import alert_model_version
 
 
 class DetectorComparisonTest(unittest.TestCase):
@@ -77,7 +77,7 @@ class DetectorComparisonTest(unittest.TestCase):
             self.assertEqual(client.get(API + "/detector-comparison").json()["model_version"], report["model_version"])
             self.assertEqual(client.get(API + "/analytics").json()["detector_mode"], "comparison")
             write_json(directory / "report.json", {**report, "frozen_sha256": "wrong"})
-            with self.assertLogs("demo.api", level="ERROR"):
+            with self.assertLogs("floodwatch.api", level="ERROR"):
                 client = TestClient(create_app(directory, 30, detector_artifact=directory))
             self.assertEqual(client.get(API + "/detector-comparison").json()["status"], "unavailable")
             self.assertEqual(client.get(API + "/analytics").json()["detector_method"], "Пороговое правило")

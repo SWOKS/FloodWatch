@@ -5,10 +5,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
-from demo import live
-from demo.replay import DEFAULT_RUNS_DIR
-from compare_pilot_windows import load_report_data
-from replay_pilot import RecentRecording
+from floodwatch import live
+from floodwatch.replay import DEFAULT_RUNS_DIR
+from floodwatch.core.window_report import load_report_data
+from floodwatch.core.timeline import RecentRecording
 
 
 class LiveChecks(unittest.TestCase):

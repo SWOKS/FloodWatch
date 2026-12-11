@@ -26,7 +26,7 @@ __pycache__/
 .env.*
 !.env.example
 
-# Local web demo
+# Local runtime and frontend build
 /.demo-state/
 /web/node_modules/
 /web/dist/

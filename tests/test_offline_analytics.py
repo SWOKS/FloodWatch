@@ -8,14 +8,14 @@ import unittest
 
 import joblib
 
-from demo.analytics.data import file_digest, jsonl, read_json, write_json
-from demo.analytics.experiment import REQUEST_COUNT
-from demo.analytics.inputs import InputHistory, WINDOW, utc
-from demo.analytics.offline_data import inventory, prepare, read_allocation, targets, validate_dataset
-from demo.analytics.offline_experiment import detector_decisions, evaluate, evaluate_slice, probabilities, train
-from demo.analytics.offline_fixture import DEFAULT_SEED, HOLDOUT, simulate
-from demo.analytics.simulate import SOURCE
-from demo.replay import feature_rows
+from floodwatch.analytics.data import file_digest, jsonl, read_json, write_json
+from floodwatch.analytics.experiment import REQUEST_COUNT
+from floodwatch.analytics.inputs import InputHistory, WINDOW, utc
+from floodwatch.analytics.offline_data import inventory, prepare, read_allocation, targets, validate_dataset
+from floodwatch.analytics.offline_experiment import detector_decisions, evaluate, evaluate_slice, probabilities, train
+from floodwatch.analytics.offline_fixture import DEFAULT_SEED, HOLDOUT, simulate
+from floodwatch.analytics.simulate import SOURCE
+from floodwatch.replay import feature_rows
 
 
 def in_seconds(value):

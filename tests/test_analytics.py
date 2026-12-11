@@ -9,11 +9,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from demo.analytics.data import SCHEMA, forecast_target, prepare, split_entries, write_json
-from demo.analytics.experiment import detector_metrics, evaluate, metadata_for, read_pipelines, train
-from demo.analytics.inputs import FEATURE_NAMES, FEATURE_SCHEMA, InputHistory
-from demo.analytics.runtime import BLOCKED, ReplayAnalytics, load_analytics, status
-from demo.replay import DEFAULT_RUNS_DIR, RecordedRun, replay_steps, run_catalog
+from floodwatch.analytics.data import SCHEMA, forecast_target, prepare, split_entries, write_json
+from floodwatch.analytics.experiment import detector_metrics, evaluate, metadata_for, read_pipelines, train
+from floodwatch.analytics.inputs import FEATURE_NAMES, FEATURE_SCHEMA, InputHistory
+from floodwatch.analytics.runtime import BLOCKED, ReplayAnalytics, load_analytics, status
+from floodwatch.replay import DEFAULT_RUNS_DIR, RecordedRun, replay_steps, run_catalog
 
 
 BASE = datetime(2026, 12, 1, tzinfo=timezone.utc)
@@ -220,7 +220,7 @@ class AnalyticalChecks(unittest.TestCase):
             source_rows.append(value)
             return {"model_version": "synthetic-testing-adapter"}
 
-        with patch("demo.analytics.data.load_targets", side_effect=AssertionError("online labels")):
+        with patch("floodwatch.analytics.data.load_targets", side_effect=AssertionError("online labels")):
             enriched = replay_steps(run.path, 30, assess)
             baseline = replay_steps(run.path, 30)
         for step in enriched:
